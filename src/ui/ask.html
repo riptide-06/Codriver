@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src blob: mediastream:; connect-src 'self'; worker-src 'self' blob:">
+<title>Codriver</title>
+<link rel="stylesheet" href="base.css">
+</head>
+<body class="ask">
+<div id="frost"></div>
+<main role="alertdialog" aria-labelledby="t" aria-describedby="d">
+  <h1 id="t"></h1>
+  <p id="d"></p>
+  <div class="row">
+    <button id="yes" class="b solid">Go ahead</button>
+    <button id="no" class="b">Don't</button>
+    <span class="hint">You can also just say yes or no</span>
+  </div>
+</main>
+<script src="ask.js"></script>
+</body>
+</html>

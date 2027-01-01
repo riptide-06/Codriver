@@ -1,0 +1,95 @@
+{
+  "name": "codriver",
+  "version": "0.2.0",
+  "description": "A coworker for your computer. It watches your screen, talks with you, and works beside you with a pointer of its own.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "setup": "node scripts/get-voice.mjs",
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && electron .",
+    "check": "tsc --noEmit",
+    "test": "node scripts/build.mjs --tests && node --test \"dist/test/*.test.js\"",
+    "e2e": "node scripts/build.mjs && node test/e2e/run.mjs",
+    "pack:mac": "npm run build && electron-builder --mac --dir --arm64 -c.mac.identity=null"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.358",
+    "@anthropic-ai/sdk": "1.25.0",
+    "robotjs": "0.9.1",
+    "sherpa-onnx-node": "2.0.4",
+    "uiohook-napi": "1.5.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "electron": "45.8.2",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "electron-builder": "26.18.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "author": "Tarun Chandra",
+  "build": {
+    "appId": "dev.codriver.app",
+    "productName": "Codriver",
+    "asar": false,
+    "npmRebuild": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.png",
+      "target": [
+        "dmg"
+      ],
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Codriver listens so you can talk to it. Speech is turned into text on this Mac.",
+        "NSAppleEventsUsageDescription": "Codriver opens apps and pages when you ask it to."
+      }
+    },
+    "dmg": {
+      "title": "Codriver",
+      "sign": false,
+      "contents": [
+        {
+          "x": 150,
+          "y": 190
+        },
+        {
+          "x": 390,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 540,
+        "height": 380
+      }
+    },
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "icon": "assets/icon.png"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+import type { Ghost, Mark, View } from '../shared/types';
+import { $, cod } from './cod';
+
+const NS = 'http://www.w3.org/2000/svg';
+const lines = $<SVGSVGElement>('svg#lines');
+const labels = $('#labels');
+let fade: number | undefined;
+
+/** Every stroke is drawn twice, dark then light, so it reads on a white page and on a dark one. */
+function stroke(d: string, extra = ''): void {
+  for (const c of ['under', 'over']) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('class', `${c} ${extra}`);
+    lines.append(p);
+  }
+}
+
+function label(m: Mark, from: { x: number; y: number }): void {
+  if (!m.title && !m.detail) return;
+  const el = document.createElement('div');
+  el.className = 'label';
+  if (m.title) el.append(Object.assign(document.createElement('b'), { textContent: m.title }));
+  if (m.detail) el.append(Object.assign(document.createElement('span'), { textContent: m.detail }));
+  labels.append(el);
+  const { width: w, height: h } = el.getBoundingClientRect();
+  const lead = m.kind === 'note' ? 0 : 44;
+  const right = from.x + lead + w + 16 < innerWidth;
+  const x = right ? from.x + lead : from.x - lead - w;
+  const y = Math.min(Math.max(12, from.y - h / 2), innerHeight - h - 12);
+  el.style.left = `${Math.max(12, x)}px`;
+  el.style.top = `${y}px`;
+  if (lead) stroke(`M${from.x},${from.y}L${right ? x : x + w},${from.y}`, 'lead');
+}
+
+function draw(m: Mark): void {
+  if (m.kind === 'point') {
+    stroke(`M${m.x - 18},${m.y}a18,18 0 1,0 36,0a18,18 0 1,0 -36,0`);
+    label(m, { x: m.x + (m.x > innerWidth - 360 ? -18 : 18), y: m.y });
+  } else if (m.kind === 'box') {
+    const l = Math.min(m.x, m.x2 ?? m.x + 80) - 4;
+    const r = Math.max(m.x, m.x2 ?? m.x + 80) + 4;
+    const t = Math.min(m.y, m.y2 ?? m.y + 30) - 4;
+    const b = Math.max(m.y, m.y2 ?? m.y + 30) + 4;
+    const k = Math.min(14, (r - l) / 3, (b - t) / 3);
+    // Corners only, like a viewfinder, so the thing inside stays readable.
+    stroke(`M${l},${t + k}V${t}H${l + k}M${r - k},${t}H${r}V${t + k}M${r},${b - k}V${b}H${r - k}M${l + k},${b}H${l}V${b - k}`);
+    const flip = r > innerWidth - 360;
+    label(m, { x: flip ? l : r, y: (t + b) / 2 });
+  } else if (m.kind === 'arrow') {
+    const x2 = m.x2 ?? m.x;
+    const y2 = m.y2 ?? m.y;
+    const a = Math.atan2(y2 - m.y, x2 - m.x);
+    const wing = (s: number) => `L${x2 - 14 * Math.cos(a + s)},${y2 - 14 * Math.sin(a + s)}`;
+    stroke(`M${m.x},${m.y}L${x2},${y2}${wing(0.5)}M${x2},${y2}${wing(-0.5)}`);
+    label({ ...m, kind: 'note' }, { x: m.x, y: m.y });
+  } else label(m, { x: m.x, y: m.y });
+}
+
+cod.on<Mark[]>('marks', (marks) => {
+  clearTimeout(fade);
+  document.body.classList.remove('fade');
+  lines.replaceChildren();
+  labels.replaceChildren();
+  marks.forEach(draw);
+  if (marks.length) fade = window.setTimeout(() => document.body.classList.add('fade'), 14_000);
+});
+
+// ---- its own pointer. The moves are animated here, so they stay smooth whatever the rest of the app is doing.
+
+const ghost = $('#ghost');
+const tag = $('#ghost span');
+let at = { x: 0, y: 0 };
+cod.on<Ghost>('ghost', (g) => {
+  if (g.t === 'go') {
+    at = { x: g.x, y: g.y };
+    ghost.style.transitionDuration = `${g.ms}ms`;
+    ghost.style.transform = `translate(${g.x}px, ${g.y}px)`;
+    // A jump has to land before the next move starts, or the two would blend into one.
+    if (!g.ms) void ghost.offsetWidth;
+    ghost.classList.add('on');
+  } else if (g.t === 'click') {
+    const tap = () => {
+      const r = document.createElement('div');
+      r.className = 'tap';
+      r.style.left = `${at.x}px`;
+      r.style.top = `${at.y}px`;
+      document.body.append(r);
+      r.addEventListener('animationend', () => r.remove());
+    };
+    tap();
+    if (g.count > 1) setTimeout(tap, 130);
+  } else if (g.t === 'label') tag.textContent = g.text || 'Codriver';
+  else ghost.classList.remove('on');
+});
+cod.on<View>('view', (v) => document.body.classList.toggle('live', v.phase === 'asking'));

@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Fall budget</title>
+<style>
+body{font:16px system-ui,sans-serif;margin:0;padding:24px 32px;background:#fff;color:#111}
+h1{font-size:22px;margin:0 0 14px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:9px 16px;text-align:left;min-width:130px}
+input,textarea{font:inherit;padding:8px;width:460px;box-sizing:border-box}button{font:inherit;padding:9px 22px;margin-top:8px}
+</style>
+<h1>Fall budget</h1>
+<table><tr><th>Item</th><th>Planned</th><th>Spent</th></tr><tr><td>Venue</td><td>$400</td><td>$380</td></tr><tr><td>Food</td><td>$250</td><td id="bad">$2,150</td></tr><tr><td>Prizes</td><td>$150</td><td>$150</td></tr><tr><th>Total</th><th>$800</th><th id="total">$2,680</th></tr></table>
+<p><label>Message to Lokesh<br><textarea id="msg" rows="3"></textarea></label></p>
+<button id="draft">Save draft</button> <button id="send">Send</button> <span id="out"></span>
+<div style="height:1400px"></div>
+<script>
+const {ipcRenderer}=require('electron');const did=d=>ipcRenderer.send('did',d);
+const rect=id=>{const r=document.getElementById(id).getBoundingClientRect();return{x:screenX+r.x+r.width/2,y:screenY+(outerHeight-innerHeight)+r.y+r.height/2,l:screenX+r.left,t:screenY+(outerHeight-innerHeight)+r.top,r:screenX+r.right,b:screenY+(outerHeight-innerHeight)+r.bottom}};
+addEventListener('load',()=>setTimeout(()=>did({what:'ready',msg:rect('msg'),send:rect('send'),draft:rect('draft'),bad:rect('bad')}),600));
+addEventListener('mousedown',e=>did({what:'down',id:e.target.id,x:e.screenX,y:e.screenY}));
+document.getElementById('msg').addEventListener('input',e=>did({what:'text',value:e.target.value}));
+document.getElementById('send').onclick=()=>{did({what:'SENT',value:document.getElementById('msg').value});out.textContent='Sent'};
+document.getElementById('draft').onclick=()=>{did({what:'draft'});out.textContent='Draft saved'};
+addEventListener('scroll',()=>did({what:'scroll',y:scrollY}));
+</script>

@@ -1,0 +1,61 @@
+name: Mac app
+
+# Mac build minutes count ten times over, so this only runs when asked:
+# from the Actions tab, or when a commit message contains [mac].
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mac]')
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: npm test
+      - name: Build the app
+        run: npm run pack:mac
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Sign it for this Mac only (no Apple account)
+        run: |
+          APP="release/mac-arm64/Codriver.app"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+      - name: Launch it and check that it starts
+        run: |
+          CODRIVER_SMOKE="$PWD/smoke.json" "release/mac-arm64/Codriver.app/Contents/MacOS/Codriver" &
+          PID=$!
+          for i in $(seq 1 40); do [ -f smoke.json ] && break; sleep 1; done
+          wait $PID || FAILED=1
+          echo "---- launch report"; cat smoke.json || { echo "The app never wrote its report."; exit 1; }
+          [ -z "$FAILED" ]
+      - name: Make the disk image
+        run: |
+          npx electron-builder --mac dmg --arm64 --prepackaged "release/mac-arm64/Codriver.app" -c.mac.identity=null
+          ls -la release
+          mv release/*.dmg release/Codriver.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Codriver-mac
+          path: |
+            release/Codriver.dmg
+            smoke.json
+      - name: Publish the download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mac-${{ github.run_number }}
+          name: Codriver for Mac, build ${{ github.run_number }}
+          body: Apple Silicon. First launch needs System Settings > Privacy & Security > Open Anyway, because this build has no paid Apple developer signature.
+          files: release/Codriver.dmg

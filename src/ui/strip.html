@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src blob: mediastream:; connect-src 'self'; worker-src 'self' blob:">
+<title>Codriver</title>
+<link rel="stylesheet" href="base.css">
+</head>
+<body class="strip">
+<div id="frost"></div>
+<section id="talk" hidden>
+  <header>
+    <h1>Codriver</h1>
+    <span id="engine"></span>
+    <button id="clear" class="b small">Clear drawings</button>
+    <button id="settings" class="b small">Settings</button>
+    <button id="quit" class="b small">Quit</button>
+  </header>
+  <ol id="lines" aria-live="polite"></ol>
+  <form id="form">
+    <input id="text" autocomplete="off" placeholder="Type here, or just talk" aria-label="Message">
+    <button class="b solid small">Send</button>
+  </form>
+</section>
+<section id="bar">
+  <button id="power" class="icon" aria-label="Start"></button>
+  <canvas id="wave" width="112" height="56" aria-hidden="true"></canvas>
+  <p id="now"><b id="phase"></b><span id="caption"></span></p>
+  <div id="fuel" role="img"><canvas id="gauge" width="136" height="36"></canvas><span id="left"></span></div>
+  <div id="mode" role="radiogroup" aria-label="Who has the wheel">
+    <button role="radio" data-mode="ride">Ride</button><button role="radio" data-mode="drive">Drive</button>
+  </div>
+  <button id="mic" class="icon" aria-label="Mute"></button>
+  <button id="more" class="icon" aria-label="Open the conversation"></button>
+</section>
+<script src="strip.js"></script>
+</body>
+</html>

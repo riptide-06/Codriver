@@ -11,8 +11,8 @@
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="arrow" x1="0" y1="0" x2="0.6" y2="1">
-      <stop offset="0" stop-color="#6fb4f7"/>
-      <stop offset="1" stop-color="#2a73c4"/>
+      <stop offset="0" stop-color="#ff6a5e"/>
+      <stop offset="1" stop-color="#e0231a"/>
     </linearGradient>
     <clipPath id="shape"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
   </defs>
@@ -21,12 +21,12 @@
   <g clip-path="url(#shape)">
     <!-- Two arcs of a screen being watched, opening out from the pointer's tip. -->
     <g fill="none" stroke="#fff" stroke-linecap="round">
-      <path d="M338 610 A250 250 0 0 1 614 334" stroke-width="30" stroke-opacity="0.34"/>
-      <path d="M232 660 A372 372 0 0 1 664 228" stroke-width="30" stroke-opacity="0.16"/>
+      <path d="M250 560 A330 330 0 0 1 560 250" stroke-width="30" stroke-opacity="0.34"/>
+      <path d="M176 610 A440 440 0 0 1 610 176" stroke-width="30" stroke-opacity="0.16"/>
     </g>
     <rect x="100" y="100" width="824" height="824" fill="url(#sheen)"/>
   </g>
   <!-- Its pointer. -->
-  <path d="M420 392 L420 742 L514 655 L580 800 L644 771 L578 628 L708 628 Z" fill="url(#arrow)" stroke="#fff" stroke-width="30" stroke-linejoin="round"/>
+  <path d="M330 330 C470 362 628 418 770 482 C664 496 578 520 524 530 C514 584 490 670 476 776 C414 632 362 472 330 330 Z" fill="url(#arrow)" stroke="#fff" stroke-width="26" stroke-linejoin="round"/>
   <rect x="103" y="103" width="818" height="818" rx="183" fill="none" stroke="#fff" stroke-opacity="0.42" stroke-width="6"/>
 </svg>

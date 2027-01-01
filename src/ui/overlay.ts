@@ -72,7 +72,12 @@ const ghost = $('#ghost');
 const tag = $('#ghost span');
 let at = { x: 0, y: 0 };
 let flight: ReturnType<typeof setInterval> | null = null;
-const put = (x: number, y: number, scale = 1) => (ghost.style.transform = `translate(${x}px, ${y}px) scale(${scale})`);
+const dart = $('#ghost svg');
+/** The dart's tip is its top left corner, so at rest it points up and to the left. `turn` leans it into the direction of travel. */
+const put = (x: number, y: number, scale = 1, turn = 0) => {
+  ghost.style.transform = `translate(${x}px, ${y}px)`;
+  dart.style.transform = `rotate(${turn}deg) scale(${scale})`;
+};
 cod.on<Ghost>('ghost', (g) => {
   if (g.t === 'go') {
     if (flight) clearInterval(flight);
@@ -93,7 +98,12 @@ cod.on<Ghost>('ghost', (g) => {
       const e = t * t * (3 - 2 * t);
       const x = (1 - e) * (1 - e) * from.x + 2 * (1 - e) * e * mid.x + e * e * to.x;
       const y = (1 - e) * (1 - e) * from.y + 2 * (1 - e) * e * mid.y + e * e * to.y;
-      put(x, y, 1 + 0.16 * Math.sin(Math.PI * t));
+      // Where it is heading right now, from the slope of the curve. It leans in mid-flight and straightens as it lands.
+      const dx = 2 * (1 - e) * (mid.x - from.x) + 2 * e * (to.x - mid.x);
+      const dy = 2 * (1 - e) * (mid.y - from.y) + 2 * e * (to.y - mid.y);
+      let turn = (Math.atan2(dy, dx) * 180) / Math.PI + 135;
+      turn = ((turn + 540) % 360) - 180;
+      put(x, y, 1 + 0.16 * Math.sin(Math.PI * t), turn * Math.sin(Math.PI * t));
       if (t >= 1 && flight) {
         clearInterval(flight);
         flight = null;

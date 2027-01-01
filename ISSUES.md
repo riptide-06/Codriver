@@ -16,6 +16,16 @@ From real use on a Mac. Newest report first. Status is one of: fixed (in the bui
 | 8 | Quitting with Ctrl+Shift+Q shows a JavaScript error every time. | fixed, mac-3 | It tried to hide the pointer after its window was already closed. |
 | 9 | Seems to use command-line style actions instead of working on the screen. | changed, mac-3 | Claude was told to prefer shortcuts and direct links. Now told to work with the pointer where the person can watch. |
 
+## Follow-up to report 1, Dec 31 2026 (in build mac-4)
+
+| # | What was asked | Status | Notes |
+|---|---|---|---|
+| 1 | Reply bubble needs a big readable font. | changed, mac-4 | 20 point text, wider bubble. |
+| 4 | Text should be typed word by word on the keyboard at a steady pace, with natural backspaces and retypes, not pasted. | changed, mac-4 | Real key presses with a slightly uneven pace, a pause after each sentence, and an occasional wrong letter that is backspaced and fixed. Slips only happen in plain lower-case words, never in numbers, names, addresses or code. Line breaks and letters the keyboard cannot type directly are still pasted, because a typed Enter would send a half-written chat message. Speed follows the pointer speed setting. |
+| 6 | Mute works. Only the look needed to change. | changed earlier | The muted button is red and says Muted. Confirm on the Mac. |
+| 3 | Make the pointer a triangle dart, plain red. | changed, mac-4 | Red dart with a white edge that leans into its direction of travel and straightens on landing. The app icon uses the same dart. |
+| 9 | Direct routes are fine for simple things like making a file. Use the pointer for the rest, and always say what is happening. | changed, mac-4 | Claude is told exactly that. |
+
 ## Known before any report
 
 - Fixed in mac-3: after Esc twice, a request that was already being spoken when you pressed it could start up about half a second later. Speech that began before a hard stop is now dropped. This was the cause of the extra action after Esc twice in the tests.

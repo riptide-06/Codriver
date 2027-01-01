@@ -243,6 +243,8 @@ set-default-source mic
   ok(lines(appLog).filter((e) => e.kind === 'asked').length === 1, 'asked once, not twice');
   const downs = lines(deskLog).filter((e) => e.what === 'down');
   ok(Math.abs(downs[0].x - el.msg.x) < 4 && Math.abs(downs.at(-1).x - el.send.x) < 4, 'both clicks landed on target');
+  // The click lands a few milliseconds before the pointer is handed back.
+  await sleep(200);
   ok(/x:900 y:300/.test(execFileSync('xdotool', ['getmouselocation'], { env }).toString()), 'put the real pointer back where it was after both clicks');
   ok(lines(appLog).some((e) => e.kind === 'you' && e.data.listening), 'can tell when your hands are busy');
   await sleep(300);

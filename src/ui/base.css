@@ -16,7 +16,7 @@
   --rim: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   --round: 30px;
   /* The one accent. It marks its pointer. */
-  --live: #3d8bd9;
+  --live: #ff3b30;
 }
 /* The blurred picture of what is behind the window. It reaches past the edges so the blur has something to draw on. */
 #frost { display: none; position: fixed; inset: 0; z-index: -2; border-radius: var(--round); overflow: hidden; }
@@ -98,9 +98,9 @@ svg#lines { transition: opacity 0.4s; }
 .label span { display: block; color: var(--soft); font-size: 13px; margin-top: 2px; }
 #ghost { position: fixed; left: 0; top: 0; opacity: 0; transition: opacity 0.25s; transform-origin: 0 0; will-change: transform; }
 #ghost.on { opacity: 1; }
-#ghost svg { display: block; width: 30px; height: 36px; margin: -2px 0 0 -2px; overflow: visible; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+#ghost svg { display: block; width: 38px; height: 38px; overflow: visible; transform-origin: 0 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); }
 #ghost path { fill: var(--live); stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
-#ghost span { position: absolute; left: 22px; top: 30px; padding: 2px 9px; border-radius: 999px; background: rgba(12, 14, 18, 0.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap; }
+#ghost span { position: absolute; left: 26px; top: 32px; padding: 2px 9px; border-radius: 999px; background: rgba(12, 14, 18, 0.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .tap { position: fixed; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 2px solid var(--live); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8); animation: tap 0.45s ease-out forwards; }
 @keyframes tap { from { transform: scale(0.25); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 
@@ -140,5 +140,5 @@ body.sensor video { width: 160px; }
 /* ---- its latest reply, above the closed strip */
 
 body.bubble { --round: 24px; }
-body.bubble main { height: 100%; padding: 15px 22px; background: var(--sheen), var(--veil); border-radius: 24px; box-shadow: var(--rim); }
-body.bubble p { height: 100%; overflow: hidden; font-size: 15px; line-height: 22px; white-space: pre-wrap; }
+body.bubble main { height: 100%; padding: 20px 26px; background: var(--sheen), var(--veil); border-radius: 24px; box-shadow: var(--rim); }
+body.bubble p { height: 100%; overflow: hidden; font-size: 20px; line-height: 30px; font-weight: 500; white-space: pre-wrap; }

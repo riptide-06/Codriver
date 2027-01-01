@@ -1,6 +1,6 @@
 {
   "name": "codriver",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A coworker for your computer. It watches your screen, talks with you, and works beside you with a pointer of its own.",
   "license": "MIT",
   "type": "module",

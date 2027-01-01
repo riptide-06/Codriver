@@ -347,34 +347,63 @@ export class Hands {
   }
 
   /**
-   * Long or multi-line text goes in as a paste. Typed line breaks are Enter presses,
-   * and in a chat box that sends half a message.
+   * Types the way a person does: real key presses, a steady pace with a little give, a breath after a
+   * sentence, and now and then a wrong letter that gets backspaced and fixed. Line breaks and letters
+   * the keyboard cannot type directly are pasted, because a typed Enter would send half a message in a chat box.
    */
   private async write(text: string): Promise<void> {
-    if (text.length <= 40 && /^[\x20-\x7e]*$/.test(text)) {
-      for (const ch of text) {
-        this.alive();
-        robot.typeString(ch);
-        await sleep(6);
+    const pace = { slow: 70, normal: 34, fast: 11 }[this.cursor()];
+    const prose = text.length >= 60;
+    let sinceSlip = 0;
+    let nextSlip = 45 + Math.random() * 70;
+    for (const piece of text.match(/\n+|[^\S\n]+|\S+/g) ?? []) {
+      this.alive();
+      if (piece.startsWith('\n') || /[^\x20-\x7e]/.test(piece)) {
+        await this.paste(piece);
+        continue;
       }
-      return;
+      // Only ever in an ordinary lower-case word, never in a number, a name, an address or code.
+      const slipAt = prose && sinceSlip > nextSlip && /^[a-z]{4,}$/.test(piece) ? 1 + Math.floor(Math.random() * (piece.length - 2)) : -1;
+      for (let i = 0; i < piece.length; i++) {
+        this.alive();
+        if (i === slipAt) {
+          robot.typeString(neighbour(piece[i]!));
+          await sleep(pace * 5);
+          robot.keyTap('backspace');
+          await sleep(pace * 3);
+          sinceSlip = 0;
+          nextSlip = 45 + Math.random() * 70;
+        }
+        robot.typeString(piece[i]!);
+        await sleep(pace * (0.6 + Math.random() * 0.8));
+      }
+      sinceSlip += piece.length;
+      if (/[.!?]$/.test(piece)) await sleep(pace * 6);
+      else if (/[,;:]$/.test(piece)) await sleep(pace * 2.5);
     }
-    // Pasted a sentence or so at a time, so you watch it being written instead of seeing it land all at once.
-    const pieces = text.match(/[^\n.!?]*[.!?]*\s*|\n+/g)?.filter((p) => p.length) ?? [text];
+  }
+
+  private async paste(text: string): Promise<void> {
     const before = await clipboard.readText();
     try {
-      for (const piece of pieces) {
-        this.alive();
-        await clipboard.writeText(piece);
-        await sleep(35);
-        robot.keyTap('v', process.platform === 'darwin' ? 'command' : 'control');
-        await sleep(Math.min(260, 70 + piece.length));
-      }
-      await sleep(200);
+      await clipboard.writeText(text);
+      await sleep(40);
+      robot.keyTap('v', process.platform === 'darwin' ? 'command' : 'control');
+      await sleep(180);
     } finally {
       await clipboard.writeText(before);
     }
   }
+}
+
+/** The key next door, for a believable slip of the finger. */
+function neighbour(ch: string): string {
+  const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  for (const r of rows) {
+    const i = r.indexOf(ch);
+    if (i >= 0) return r[i + 1] ?? r[i - 1]!;
+  }
+  return ch;
 }
 
 /** Web addresses open in your browser, names open as apps. Nothing here goes through a shell. */

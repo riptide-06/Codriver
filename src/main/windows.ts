@@ -47,7 +47,7 @@ export class Windows {
   readonly overlay = float('overlay', { focusable: false }, 'screen-saver');
   readonly ask = float('ask', { width: 480, height: 230 }, 'screen-saver');
   /** Its latest reply, shown above the closed strip so you can read it without opening anything. */
-  readonly bubble = float('bubble', { width: 560, height: 120, focusable: false }, 'screen-saver');
+  readonly bubble = float('bubble', { width: 680, height: 130, focusable: false }, 'screen-saver');
   private bubbleTimer: NodeJS.Timeout | null = null;
   settings: BrowserWindow | null = null;
   private expanded = false;
@@ -80,10 +80,10 @@ export class Windows {
     this.bubbleTimer = null;
     if (!text || this.expanded) return this.bubble.hide();
     const a = this.display().workArea;
-    const w = Math.min(560, a.width - 24);
-    // About 62 letters to a line at this width. A long reply shows its latest lines here and stays whole in the open strip.
-    const lines = Math.min(7, Math.max(1, Math.ceil(text.length / 62)));
-    const h = 34 + lines * 22;
+    const w = Math.min(680, a.width - 24);
+    // About 58 letters to a line at this size. A long reply shows its latest lines here and stays whole in the open strip.
+    const lines = Math.min(6, Math.max(1, Math.ceil(text.length / 58)));
+    const h = 40 + lines * 30;
     const askUp = this.ask.isVisible() ? this.ask.getSize()[1]! + 12 : 0;
     const to = { x: Math.round(a.x + (a.width - w) / 2), y: a.y + a.height - STRIP.h - 14 - 10 - h - askUp, width: w, height: h };
     const now = this.bubble.getBounds();

@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { app, desktopCapturer, globalShortcut, ipcMain, Menu, MessageChannelMain, nativeImage, screen, session as chromium, shell, systemPreferences, Tray, utilityProcess } from 'electron';
+import { app, desktopCapturer, globalShortcut, ipcMain, Menu, MessageChannelMain, nativeImage, screen, session as chromium, shell, systemPreferences, Tray, utilityProcess, dialog } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join } from 'node:path';
@@ -78,7 +78,7 @@ void app.whenReady().then(async () => {
   const you = new You(() => it.stopKey(), () => screen.getCursorScreenPoint());
   const desk = new Desk(join(import.meta.dirname, 'helper.ps1'), process.pid, devLog);
   devLog('you', { listening: you.ok });
-  const hands: Hands = new Hands(theDisplay, () => settings.cursor, (g) => win.overlay.webContents.send('ghost', g), you, desk);
+  const hands: Hands = new Hands(theDisplay, () => settings.cursor, (g) => win.to(win.overlay, 'ghost', g), you, desk);
   const it = new Session({ win, hands, fuel, voice, plan, cfg: () => settings, update, display: theDisplay, log: devLog });
 
   const connect = () => {
@@ -95,7 +95,7 @@ void app.whenReady().then(async () => {
     if (before.ear !== settings.ear) startVoice();
     if (before.frosted !== settings.frosted) {
       sendDisplay();
-      if (!settings.frosted) for (const w of [win.strip, win.ask]) w.webContents.send('backdrop', { url: '', light: 0 });
+      if (!settings.frosted) for (const w of [win.strip, win.ask, win.bubble]) win.to(w, 'backdrop', { url: '', light: 0 });
     }
     it.setMuted(it.muted);
     win.send('settings', settings);
@@ -150,9 +150,11 @@ void app.whenReady().then(async () => {
     win.sensor.webContents.send('display', {
       mask: part(win.strip, 0),
       // What is behind each glass window, with a margin for the blur to draw on.
-      panes: frostable && settings.frosted ? [{ name: 'strip', ...part(win.strip, 24) }, ...(win.ask.isVisible() ? [{ name: 'ask', ...part(win.ask, 24) }] : [])] : [],
+      panes: frostable && settings.frosted ? [{ name: 'strip', ...part(win.strip, 24) }, ...(win.ask.isVisible() ? [{ name: 'ask', ...part(win.ask, 24) }] : []), ...(win.bubble.isVisible() ? [{ name: 'bubble', ...part(win.bubble, 24) }] : [])] : [],
     });
   };
+  win.bubble.on('show', sendDisplay);
+  win.bubble.on('hide', sendDisplay);
   win.ask.on('show', sendDisplay);
   win.ask.on('hide', sendDisplay);
   win.strip.on('moved', sendDisplay);
@@ -161,7 +163,7 @@ void app.whenReady().then(async () => {
       frostLogged += b.name;
       devLog('backdrop', { name: b.name, bytes: b.url.length, light: Number(b.light.toFixed(2)) });
     }
-    (b.name === 'ask' ? win.ask : win.strip).webContents.send('backdrop', { url: b.url, light: b.light });
+    win.to(b.name === 'ask' ? win.ask : b.name === 'bubble' ? win.bubble : win.strip, 'backdrop', { url: b.url, light: b.light });
   });
   /** Screen capture has to begin from a "click", so the call is marked as one. */
   const startScreen = () => {
@@ -366,9 +368,20 @@ void app.whenReady().then(async () => {
   }
   app.on('second-instance', () => win.openSettings());
   app.on('window-all-closed', () => {});
+  // Once the app is closing its windows are gone, and a late message to one must not become an error box.
+  let quitting = false;
+  app.on('before-quit', () => (quitting = true));
+  process.on('uncaughtException', (e) => {
+    if (quitting) return;
+    dialog.showErrorBox('Codriver hit an error', e.stack ?? String(e));
+  });
   app.on('will-quit', () => {
     globalShortcut.unregisterAll();
-    hands.end();
+    try {
+      hands.end();
+    } catch {
+      /* the windows are already gone */
+    }
     you.close();
     desk.close();
     plan.close();

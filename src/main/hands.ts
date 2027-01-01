@@ -13,7 +13,7 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export class TookOver extends Error {}
 
 /** Longest time its pointer takes to cross the screen. */
-const TRAVEL: Record<Settings['cursor'], number> = { slow: 750, normal: 380, fast: 150 };
+const TRAVEL: Record<Settings['cursor'], [least: number, most: number]> = { slow: [700, 1500], normal: [420, 950], fast: [160, 380] };
 const BUSY = 'They are using the mouse and keyboard right now. Wait a moment, then try this step again.';
 
 interface Spot {
@@ -71,7 +71,7 @@ export class Hands {
       this.hide = null;
       this.spot = null;
       this.ghost({ t: 'hide' });
-    }, 5000);
+    }, 90_000);
   }
 
   private alive(): void {
@@ -100,7 +100,9 @@ export class Hands {
       this.spot = { dip: { x: b.x + from.x, y: b.y + from.y }, real: to.real };
     }
     const far = Math.hypot(to.dip.x - this.spot.dip.x, to.dip.y - this.spot.dip.y);
-    const ms = far < 2 ? 0 : Math.round(Math.min(TRAVEL[this.cursor()], Math.max(110, far * 0.9)));
+    const [least, most] = TRAVEL[this.cursor()];
+    // About 900 points a second, never so quick that the eye loses it.
+    const ms = far < 2 ? 0 : Math.round(Math.min(most, Math.max(least, (far / 900) * 1000)));
     this.ghost({ t: 'go', x: to.dip.x - b.x, y: to.dip.y - b.y, ms });
     this.spot = to;
     for (const until = Date.now() + ms; Date.now() < until; ) {
@@ -357,12 +359,21 @@ export class Hands {
       }
       return;
     }
+    // Pasted a sentence or so at a time, so you watch it being written instead of seeing it land all at once.
+    const pieces = text.match(/[^\n.!?]*[.!?]*\s*|\n+/g)?.filter((p) => p.length) ?? [text];
     const before = await clipboard.readText();
-    await clipboard.writeText(text);
-    await sleep(40);
-    robot.keyTap('v', process.platform === 'darwin' ? 'command' : 'control');
-    await sleep(260);
-    await clipboard.writeText(before);
+    try {
+      for (const piece of pieces) {
+        this.alive();
+        await clipboard.writeText(piece);
+        await sleep(35);
+        robot.keyTap('v', process.platform === 'darwin' ? 'command' : 'control');
+        await sleep(Math.min(260, 70 + piece.length));
+      }
+      await sleep(200);
+    } finally {
+      await clipboard.writeText(before);
+    }
   }
 }
 

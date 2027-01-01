@@ -162,8 +162,10 @@ async function setMic(on: boolean): Promise<void> {
   }
   if (micStream) return;
   try {
-    // Noise suppression stays off. In tests it swallowed a short "stop" said over the app's own voice.
-    const s = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: true } });
+    // On Linux the noise filter swallowed a short "stop" said over the app's own voice, so it stays off there.
+    // On a real Mac or Windows microphone it is what keeps a fan or a keyboard from counting as speech.
+    const filter = !navigator.userAgent.includes('Linux');
+    const s = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: filter, autoGainControl: true } });
     if (!micWanted) return s.getTracks().forEach((t) => t.stop());
     micStream = s;
     micCtx = new AudioContext({ sampleRate: 16_000 });

@@ -8,7 +8,7 @@ mkdirSync('dist/ui/fonts', { recursive: true });
 const node = { bundle: true, platform: 'node', target: 'node22', packages: 'external', external: ['electron'], logLevel: 'warning' };
 await build({ ...node, format: 'esm', entryPoints: { main: 'src/main/index.ts', 'voice-process': 'src/main/voice-process.ts' }, outdir: 'dist' });
 await build({ ...node, format: 'cjs', entryPoints: { preload: 'src/preload.ts' }, outdir: 'dist', outExtension: { '.js': '.cjs' } });
-await build({ bundle: true, format: 'iife', target: 'chrome140', entryPoints: ['sensor', 'strip', 'overlay', 'ask', 'settings'].map((n) => `src/ui/${n}.ts`), outdir: 'dist/ui', logLevel: 'warning' });
+await build({ bundle: true, format: 'iife', target: 'chrome140', entryPoints: ['sensor', 'strip', 'overlay', 'ask', 'settings', 'bubble'].map((n) => `src/ui/${n}.ts`), outdir: 'dist/ui', logLevel: 'warning' });
 
 cpSync('src/main/helper.ps1', 'dist/helper.ps1');
 for (const f of readdirSync('src/ui')) if (/\.(html|css|js)$/.test(f)) cpSync(`src/ui/${f}`, `dist/ui/${f}`);

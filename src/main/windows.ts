@@ -46,11 +46,15 @@ export class Windows {
   readonly strip = float('strip', { width: STRIP.w, height: STRIP.h }, 'screen-saver');
   readonly overlay = float('overlay', { focusable: false }, 'screen-saver');
   readonly ask = float('ask', { width: 480, height: 230 }, 'screen-saver');
+  /** Its latest reply, shown above the closed strip so you can read it without opening anything. */
+  readonly bubble = float('bubble', { width: 560, height: 120, focusable: false }, 'screen-saver');
+  private bubbleTimer: NodeJS.Timeout | null = null;
   settings: BrowserWindow | null = null;
   private expanded = false;
 
   constructor(private display: () => Electron.Display) {
     this.overlay.setIgnoreMouseEvents(true);
+    this.bubble.setIgnoreMouseEvents(true);
     this.place();
     screen.on('display-metrics-changed', () => this.place());
     screen.on('display-removed', () => this.place());
@@ -69,8 +73,38 @@ export class Windows {
     this.ask.setBounds({ x: Math.round(a.x + (a.width - aw) / 2), y: a.y + a.height - STRIP.h - ah - 30, width: aw, height: ah });
   }
 
+  /** Shows a reply for `ms`, sized to its text. An empty text hides it. */
+  say(text: string, ms = 30_000): void {
+    if (this.bubble.isDestroyed()) return;
+    if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
+    this.bubbleTimer = null;
+    if (!text || this.expanded) return this.bubble.hide();
+    const a = this.display().workArea;
+    const w = Math.min(560, a.width - 24);
+    // About 62 letters to a line at this width. A long reply shows its latest lines here and stays whole in the open strip.
+    const lines = Math.min(7, Math.max(1, Math.ceil(text.length / 62)));
+    const h = 34 + lines * 22;
+    const askUp = this.ask.isVisible() ? this.ask.getSize()[1]! + 12 : 0;
+    const to = { x: Math.round(a.x + (a.width - w) / 2), y: a.y + a.height - STRIP.h - 14 - 10 - h - askUp, width: w, height: h };
+    const now = this.bubble.getBounds();
+    if (now.x !== to.x || now.y !== to.y || now.width !== to.width || now.height !== to.height) this.bubble.setBounds(to);
+    this.to(this.bubble, 'bubble', text);
+    if (!this.bubble.isVisible()) this.bubble.showInactive();
+    this.bubbleTimer = setTimeout(() => !this.bubble.isDestroyed() && this.bubble.hide(), ms);
+  }
+
+  /** Sends to one window, and never throws when that window is already gone. */
+  to(w: BrowserWindow, channel: string, data: unknown): void {
+    try {
+      if (!w.isDestroyed() && !w.webContents.isDestroyed()) w.webContents.send(channel, data);
+    } catch {
+      /* quitting */
+    }
+  }
+
   expand(open: boolean): void {
     this.expanded = open;
+    if (open) this.say('');
     this.place();
     if (open) this.strip.focus();
   }
@@ -83,10 +117,11 @@ export class Windows {
   }
 
   all(): BrowserWindow[] {
-    return [this.sensor, this.strip, this.overlay, this.ask, ...(this.settings ? [this.settings] : [])].filter((w) => !w.isDestroyed());
+    return [this.sensor, this.strip, this.overlay, this.ask, this.bubble, ...(this.settings ? [this.settings] : [])].filter((w) => !w.isDestroyed());
   }
 
   send(channel: string, data: unknown): void {
-    for (const w of this.all()) if (w !== this.sensor) w.webContents.send(channel, data);
+    // Windows are already gone by the time the app is quitting.
+    for (const w of this.all()) if (w !== this.sensor) this.to(w, channel, data);
   }
 }

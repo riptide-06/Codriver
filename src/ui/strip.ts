@@ -39,7 +39,8 @@ cod.on<View>('view', (v) => {
   power.innerHTML = busy(v.phase) ? ICON.stop : v.phase === 'paused' ? ICON.play : ICON.pause;
   power.ariaLabel = busy(v.phase) ? 'Stop' : v.phase === 'paused' ? 'Start' : 'Pause';
   const mic = $<HTMLButtonElement>('#mic');
-  mic.innerHTML = v.muted ? ICON.micOff : ICON.mic;
+  mic.innerHTML = v.muted ? `${ICON.micOff}<span>Muted</span>` : ICON.mic;
+  mic.classList.toggle('muted', v.muted);
   mic.ariaLabel = v.muted ? 'Unmute' : 'Mute';
   for (const b of document.querySelectorAll<HTMLElement>('#mode button')) b.ariaChecked = String(b.dataset.mode === v.mode);
   gauge(v);

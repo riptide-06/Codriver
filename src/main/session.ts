@@ -58,6 +58,8 @@ export class Session implements Rig {
   /** What you said last, in case the next piece turns out to be the rest of the sentence. */
   private lastSaid: { text: string; end: number; line: Line } | null = null;
   private stoppedAt = 0;
+  /** When Esc twice last stopped it. Anything you were already saying at that moment is dropped with it. */
+  private keyStoppedAt = 0;
   private change = 0;
   private stillSince = Date.now();
   private movingSince = Date.now();
@@ -142,6 +144,7 @@ export class Session implements Rig {
 
   notice(text: string): void {
     if (this.lines.at(-1)?.text !== text) this.line('notice', text);
+    this.p.win.say(text, 8000);
   }
 
   // ---------------------------------------------------------------- switches
@@ -187,6 +190,7 @@ export class Session implements Rig {
   /** Esc twice. Your mouse is yours now, so moving it no longer stops anything. */
   stopKey(): void {
     if (!this.turnCtl && !this.queued.size) return;
+    this.keyStoppedAt = Date.now();
     this.p.log('took-over', 'escape');
     this.notice('Stopped.');
     void this.halt();
@@ -223,6 +227,11 @@ export class Session implements Rig {
       const start = end - m.seconds * 1000;
       // The sound that already made it stop arrives again as a full sentence. Only what came after "stop" is new.
       const text = start < this.stoppedAt ? afterStop(m.text) : m.text;
+      // A hard stop means stop. A request that was already half spoken must not start up again a second later.
+      if (start < this.keyStoppedAt) {
+        this.p.log('dropped', m.text);
+        return this.refresh();
+      }
       if (!this.paused && !this.muted && text && !own) this.heard(text, true, { start, end });
       else this.refresh();
     } else if (m.t === 'spoke') this.p.log('spoke', { seconds: m.seconds, ms: m.ms });
@@ -416,7 +425,10 @@ export class Session implements Rig {
   say(delta: string): void {
     this.open ??= this.line('codriver', '');
     this.open.text = (this.open.text + delta).replace(/\n{2,}/g, '\n').replace(/^\s+/, '');
-    if (this.open.text.trim()) this.caption = this.open.text.trim().split('\n').at(-1)!;
+    if (this.open.text.trim()) {
+      this.caption = this.open.text.trim().split('\n').at(-1)!;
+      this.p.win.say(this.open.text.trim());
+    }
     for (const s of this.speech.push(delta)) this.voice(s);
     this.refresh();
   }

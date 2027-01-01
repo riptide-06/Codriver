@@ -45,6 +45,8 @@ body.strip::before { content: ''; position: fixed; inset: 0; z-index: -1; transi
 #bar button, #bar #fuel { -webkit-app-region: no-drag; }
 .icon { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); transition: background 0.15s; }
 .icon:hover { background: rgba(255, 255, 255, 0.22); }
+.icon.muted { width: auto; display: flex; gap: 6px; padding: 0 13px 0 10px; border-radius: 999px; background: #d9483b; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); font-size: 13px; font-weight: 500; }
+.icon.muted:hover { background: #e2574a; }
 .icon svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #wave { width: 56px; height: 28px; flex: none; }
 #now { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: baseline; }
@@ -54,6 +56,7 @@ body.strip::before { content: ''; position: fixed; inset: 0; z-index: -1; transi
 #fuel { display: flex; align-items: center; gap: 8px; flex: none; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
 #gauge { width: 68px; height: 18px; }
 .off #gauge { opacity: 0.35; }
+.icon.muted span { font-size: 13px; font-weight: 500; white-space: nowrap; }
 #mode { display: flex; flex: none; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
 #mode button { height: 28px; padding: 0 13px; font-size: 13px; font-weight: 500; color: var(--soft); border-radius: 999px; transition: background 0.15s, color 0.15s; }
 #mode button:hover { color: #fff; }
@@ -93,11 +96,11 @@ svg#lines { transition: opacity 0.4s; }
 .label { position: fixed; max-width: 300px; padding: 9px 14px; background: var(--sheen), rgba(12, 14, 18, 0.55); border-radius: 18px; box-shadow: var(--rim), 0 12px 32px -12px rgba(0, 0, 0, 0.5); }
 .label b { display: block; font-weight: 400; font-size: 17px; line-height: 1.25; }
 .label span { display: block; color: var(--soft); font-size: 13px; margin-top: 2px; }
-#ghost { position: fixed; left: 0; top: 0; opacity: 0; transition: transform 0ms cubic-bezier(0.3, 0, 0.2, 1), opacity 0.25s; will-change: transform; }
+#ghost { position: fixed; left: 0; top: 0; opacity: 0; transition: opacity 0.25s; transform-origin: 0 0; will-change: transform; }
 #ghost.on { opacity: 1; }
-#ghost svg { display: block; width: 22px; height: 26px; margin: -2px 0 0 -2px; overflow: visible; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+#ghost svg { display: block; width: 30px; height: 36px; margin: -2px 0 0 -2px; overflow: visible; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
 #ghost path { fill: var(--live); stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
-#ghost span { position: absolute; left: 16px; top: 22px; padding: 2px 9px; border-radius: 999px; background: rgba(12, 14, 18, 0.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap; }
+#ghost span { position: absolute; left: 22px; top: 30px; padding: 2px 9px; border-radius: 999px; background: rgba(12, 14, 18, 0.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .tap { position: fixed; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 2px solid var(--live); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8); animation: tap 0.45s ease-out forwards; }
 @keyframes tap { from { transform: scale(0.25); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 
@@ -131,4 +134,11 @@ body.settings h2 { font-weight: 500; font-size: 16px; padding: 30px 0 10px; }
 body.sensor { background: #000; }
 body.sensor video { width: 160px; }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Its pointer keeps gliding even with Reduce Motion on: the glide is how you follow what it is doing. */
+@media (prefers-reduced-motion: reduce) { *:not(#ghost) { transition: none !important; } }
+
+/* ---- its latest reply, above the closed strip */
+
+body.bubble { --round: 24px; }
+body.bubble main { height: 100%; padding: 15px 22px; background: var(--sheen), var(--veil); border-radius: 24px; box-shadow: var(--rim); }
+body.bubble p { height: 100%; overflow: hidden; font-size: 15px; line-height: 22px; white-space: pre-wrap; }

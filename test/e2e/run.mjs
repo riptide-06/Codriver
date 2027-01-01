@@ -279,7 +279,9 @@ set-default-source mic
   ok(!after.some((e) => e.kind === 'took-over') && after.filter((e) => e.kind === 'act').length >= 2, 'kept working while the mouse was being used');
   ok(/x:1500 y:300/.test(execFileSync('xdotool', ['getmouselocation'], { env }).toString()), 'never moved the real pointer while moving its own');
 
-  // Esc once is yours. Esc twice stops it.
+  // Esc once is yours. Esc twice stops it. The first job has to be over, or this would stop that one instead.
+  execFileSync('xdotool', ['key', 'Escape', 'key', 'Escape'], { env });
+  await until('the first job to stop', appLog, (e) => e.kind === 'turn-end' && e.at > job.at, 10_000);
   await quiet();
   const again = Date.now();
   speak('note');

@@ -71,14 +71,34 @@ cod.on<Mark[]>('marks', (marks) => {
 const ghost = $('#ghost');
 const tag = $('#ghost span');
 let at = { x: 0, y: 0 };
+let flight: ReturnType<typeof setInterval> | null = null;
+const put = (x: number, y: number, scale = 1) => (ghost.style.transform = `translate(${x}px, ${y}px) scale(${scale})`);
 cod.on<Ghost>('ghost', (g) => {
   if (g.t === 'go') {
-    at = { x: g.x, y: g.y };
-    ghost.style.transitionDuration = `${g.ms}ms`;
-    ghost.style.transform = `translate(${g.x}px, ${g.y}px)`;
-    // A jump has to land before the next move starts, or the two would blend into one.
-    if (!g.ms) void ghost.offsetWidth;
+    if (flight) clearInterval(flight);
+    flight = null;
     ghost.classList.add('on');
+    const from = at;
+    const to = { x: g.x, y: g.y };
+    at = to;
+    if (!g.ms) return put(to.x, to.y);
+    // A shallow arc, eased at both ends, drawn frame by frame. A timer keeps running where a style
+    // transition can be skipped by a window that never has the keyboard.
+    const far = Math.hypot(to.x - from.x, to.y - from.y);
+    const lift = Math.min(far * 0.18, 70);
+    const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - lift };
+    const began = performance.now();
+    flight = setInterval(() => {
+      const t = Math.min(1, (performance.now() - began) / g.ms);
+      const e = t * t * (3 - 2 * t);
+      const x = (1 - e) * (1 - e) * from.x + 2 * (1 - e) * e * mid.x + e * e * to.x;
+      const y = (1 - e) * (1 - e) * from.y + 2 * (1 - e) * e * mid.y + e * e * to.y;
+      put(x, y, 1 + 0.16 * Math.sin(Math.PI * t));
+      if (t >= 1 && flight) {
+        clearInterval(flight);
+        flight = null;
+      }
+    }, 1000 / 60);
   } else if (g.t === 'click') {
     const tap = () => {
       const r = document.createElement('div');

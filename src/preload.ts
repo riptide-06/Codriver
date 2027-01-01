@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
 /** The only door between the windows and the rest of the app. Anything not listed here cannot get through. */
-const IN = ['view', 'lines', 'marks', 'ghost', 'question', 'levels', 'settings', 'health', 'grab', 'baseline', 'display', 'mic', 'hush', 'voices', 'backdrop'];
+const IN = ['view', 'lines', 'marks', 'ghost', 'question', 'levels', 'settings', 'health', 'grab', 'baseline', 'display', 'mic', 'hush', 'voices', 'backdrop', 'bubble'];
 const OUT = ['tick', 'levels', 'played', 'sensor-state', 'typed', 'toggle', 'mode', 'mute', 'stop', 'expand', 'answer', 'open-settings', 'open-pane', 'clear', 'sensor-ready', 'quit', 'backdrop'];
 const ASK = ['get-settings', 'set-settings', 'set-key', 'test-credits', 'test-plan', 'sign-in', 'health', 'try-voice'];
 

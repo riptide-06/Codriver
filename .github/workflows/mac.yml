@@ -43,9 +43,15 @@ jobs:
           [ -z "$FAILED" ]
       - name: Make the disk image
         run: |
-          npx electron-builder --mac dmg --arm64 --prepackaged "release/mac-arm64/Codriver.app" -c.mac.identity=null
-          ls -la release
-          mv release/*.dmg release/Codriver.dmg
+          mkdir -p dmg
+          ditto "release/mac-arm64/Codriver.app" "dmg/Codriver.app"
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname Codriver -srcfolder dmg -ov -format UDZO release/Codriver.dmg
+          # Open the image again and check that the app inside is still intact.
+          hdiutil attach release/Codriver.dmg -nobrowse -mountpoint /tmp/codriver-dmg
+          codesign --verify --deep --strict "/tmp/codriver-dmg/Codriver.app"
+          hdiutil detach /tmp/codriver-dmg
+          ls -la release/Codriver.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: Codriver-mac
